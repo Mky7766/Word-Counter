@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Cookie Policy - Persistent Word Counter',
-  description: 'Cookie Policy for Persistent Word Counter.',
+  description: 'This page outlines the cookie policy for Persistent Word Counter. We use localStorage for essential functionality, not traditional cookies for tracking.',
+  keywords: 'cookie policy, word counter cookies, localstorage, privacy',
 };
 
 export default function CookiePolicyPage() {

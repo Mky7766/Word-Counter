@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy - Persistent Word Counter',
-  description: 'Privacy Policy for Persistent Word Counter. Learn how we handle your data.',
+  description: 'Privacy Policy for Persistent Word Counter. We are committed to protecting your privacy. We do not collect or store your personal data.',
+  keywords: 'privacy policy, word counter privacy, data protection',
 };
 
 export default function PrivacyPolicyPage() {

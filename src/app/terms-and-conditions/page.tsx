@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Terms and Conditions - Persistent Word Counter',
-  description: 'Terms and Conditions for using Persistent Word Counter.',
+  description: 'Terms and Conditions for using Persistent Word Counter. By using our service, you agree to these terms.',
+  keywords: 'terms and conditions, word counter terms, terms of service',
 };
 
 export default function TermsAndConditionsPage() {
