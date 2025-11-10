@@ -5,34 +5,70 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { setCookie, getCookie } from '@/lib/cookies';
-import { Feather, BookText, CaseSensitive, Pilcrow, CaseLower, CaseUpper, Copy, ClipboardPaste, Trash2, ChevronDown } from 'lucide-react';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetDescription } from "@/components/ui/sheet";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
+import { Feather, BookText, CaseSensitive, Pilcrow, CaseLower, CaseUpper, Copy, ClipboardPaste, Trash2, ChevronDown, History } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
+
+type Activity = {
+    timestamp: number;
+    wordCount: number;
+    characterCount: number;
+};
 
 const WordCounter = () => {
     const [text, setText] = useState('');
+    const [activityLog, setActivityLog] = useState<Activity[]>([]);
     const [isMounted, setIsMounted] = useState(false);
     const { toast } = useToast();
 
     useEffect(() => {
         setIsMounted(true);
-        const savedText = getCookie('wordCounterText');
-        if (savedText) {
-            setText(decodeURIComponent(savedText));
+        try {
+            const savedText = localStorage.getItem('wordCounterText');
+            const savedActivityLog = localStorage.getItem('wordCounterActivityLog');
+            if (savedText) {
+                setText(savedText);
+            }
+            if (savedActivityLog) {
+                setActivityLog(JSON.parse(savedActivityLog));
+            }
+        } catch (error) {
+            console.error("Failed to read from localStorage", error);
         }
     }, []);
+
+    const stats = useMemo(() => {
+        const words = text.trim().split(/\s+/).filter(Boolean);
+        const wordCount = text.trim() === '' ? 0 : words.length;
+        const characterCount = text.length;
+        return { wordCount, characterCount };
+    }, [text]);
 
     useEffect(() => {
         if (!isMounted) return;
 
         const handler = setTimeout(() => {
-            setCookie('wordCounterText', encodeURIComponent(text), 365);
-        }, 500);
+            try {
+                localStorage.setItem('wordCounterText', text);
+                const newActivity: Activity = {
+                    timestamp: Date.now(),
+                    wordCount: stats.wordCount,
+                    characterCount: stats.characterCount,
+                };
+                const updatedLog = [newActivity, ...activityLog].slice(0, 50); // Keep last 50 entries
+                setActivityLog(updatedLog);
+                localStorage.setItem('wordCounterActivityLog', JSON.stringify(updatedLog));
+            } catch (error) {
+                console.error("Failed to write to localStorage", error);
+            }
+        }, 1000); // Save after 1 second of inactivity
 
         return () => {
             clearTimeout(handler);
         };
-    }, [text, isMounted]);
+    }, [text, isMounted, stats.wordCount, stats.characterCount]);
     
     const handleUppercase = () => {
         setText(text.toUpperCase());
@@ -57,30 +93,47 @@ const WordCounter = () => {
                     title: "Copied!",
                     description: "Text copied to clipboard.",
                 });
+            }, () => {
+                 toast({
+                    variant: "destructive",
+                    title: "Failed to copy",
+                    description: "Could not copy text to clipboard.",
+                });
             });
         }
     };
 
     const handlePaste = async () => {
         if (navigator.clipboard) {
-            const pastedText = await navigator.clipboard.readText();
-            setText(text + pastedText);
+            try {
+                const pastedText = await navigator.clipboard.readText();
+                setText(text + pastedText);
+            } catch (error) {
+                 toast({
+                    variant: "destructive",
+                    title: "Failed to paste",
+                    description: "Could not read text from clipboard.",
+                });
+            }
         }
     };
 
     const handleClear = () => {
         setText('');
+        setActivityLog([]);
+        try {
+           localStorage.removeItem('wordCounterActivityLog');
+        } catch (error) {
+           console.error("Failed to clear activity log from localStorage", error);
+        }
     };
 
-    const stats = useMemo(() => {
-        const words = text.trim().split(/\s+/).filter(Boolean);
-        const wordCount = text.trim() === '' ? 0 : words.length;
-        const characterCount = text.length;
-        return { wordCount, characterCount };
-    }, [text]);
-
     if (!isMounted) {
-        return null;
+        return (
+             <div className="flex items-center justify-center h-full">
+                <div className="text-muted-foreground">Loading...</div>
+            </div>
+        );
     }
 
     return (
@@ -126,8 +179,38 @@ const WordCounter = () => {
                             </DropdownMenu>
                             <Button variant="outline" onClick={handleCopy}><Copy className="mr-2" /> Copy</Button>
                             <Button variant="outline" onClick={handlePaste}><ClipboardPaste className="mr-2" /> Paste</Button>
+                             <Sheet>
+                                <SheetTrigger asChild>
+                                    <Button variant="outline">
+                                        <History className="mr-2"/> Activity
+                                    </Button>
+                                </SheetTrigger>
+                                <SheetContent>
+                                    <SheetHeader>
+                                        <SheetTitle>Activity Log</SheetTitle>
+                                        <SheetDescription>
+                                            Here is a history of your recent saves.
+                                        </SheetDescription>
+                                    </SheetHeader>
+                                    <Separator className="my-4" />
+                                    <ScrollArea className="h-[calc(100%-80px)]">
+                                        <div className="flex flex-col gap-4 pr-6">
+                                            {activityLog.length > 0 ? activityLog.map((activity) => (
+                                                <div key={activity.timestamp} className="text-sm border-l-2 border-accent pl-3">
+                                                    <p className="font-semibold">{new Date(activity.timestamp).toLocaleString()}</p>
+                                                    <p className="text-muted-foreground">
+                                                        {activity.wordCount} words, {activity.characterCount} characters
+                                                    </p>
+                                                </div>
+                                            )) : (
+                                                <p className="text-sm text-muted-foreground text-center py-8">No activity yet. Start typing to see your history.</p>
+                                            )}
+                                        </div>
+                                    </ScrollArea>
+                                </SheetContent>
+                            </Sheet>
                         </div>
-                        <Button variant="outline" onClick={handleClear}><Trash2 className="mr-2" /> Clear</Button>
+                        <Button variant="destructive" onClick={handleClear}><Trash2 className="mr-2" /> Clear All</Button>
                     </div>
                     <Textarea
                         placeholder="Start typing, pasting, or thinking here..."
