@@ -4,12 +4,14 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from '@/components/ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from "@/components/ui/sheet";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { Feather, BookText, CaseSensitive, Pilcrow, CaseLower, CaseUpper, Copy, ClipboardPaste, Trash2, ChevronDown, History, Undo, Redo } from 'lucide-react';
+import { Feather, BookText, CaseSensitive, Pilcrow, CaseLower, CaseUpper, Copy, ClipboardPaste, Trash2, ChevronDown, History, Undo, Redo, Download } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
+import jsPDF from 'jspdf';
+import { saveAs } from 'file-saver';
 
 type Activity = {
     timestamp: number;
@@ -189,6 +191,39 @@ const WordCounter = () => {
         });
     }
 
+    const handleDownload = (format: 'txt' | 'pdf' | 'doc') => {
+        const filename = `word-counter-${new Date().toISOString()}`;
+        switch (format) {
+            case 'txt':
+                const blobTxt = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                saveAs(blobTxt, `${filename}.txt`);
+                break;
+            case 'pdf':
+                const doc = new jsPDF();
+                // Split text into lines that fit the page width
+                const splitText = doc.splitTextToSize(text, 180);
+                doc.text(splitText, 10, 10);
+                doc.save(`${filename}.pdf`);
+                break;
+            case 'doc':
+                 const content = `
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                    <meta charset="UTF-8">
+                    <title>${filename}</title>
+                    </head>
+                    <body>
+                    ${text.replace(/\n/g, '<br>')}
+                    </body>
+                    </html>
+                `;
+                const blobDoc = new Blob([content], { type: 'application/msword' });
+                saveAs(blobDoc, `${filename}.doc`);
+                break;
+        }
+    };
+
     if (!isMounted) {
         return (
              <div className="flex items-center justify-center h-full">
@@ -282,6 +317,27 @@ const WordCounter = () => {
                                     </ScrollArea>
                                 </SheetContent>
                             </Sheet>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="outline">
+                                        More
+                                        <ChevronDown className="ml-2 h-4 w-4" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent>
+                                    <DropdownMenuSub>
+                                        <DropdownMenuSubTrigger>
+                                            <Download className="mr-2 h-4 w-4" />
+                                            <span>Download</span>
+                                        </DropdownMenuSubTrigger>
+                                        <DropdownMenuSubContent>
+                                            <DropdownMenuItem onClick={() => handleDownload('txt')}>TXT</DropdownMenuItem>
+                                            <DropdownMenuItem onClick={() => handleDownload('pdf')}>PDF</DropdownMenuItem>
+                                            <DropdownMenuItem onClick={() => handleDownload('doc')}>DOC</DropdownMenuItem>
+                                        </DropdownMenuSubContent>
+                                    </DropdownMenuSub>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
                         </div>
                         <Button variant="destructive" onClick={handleClear}><Trash2 className="mr-2" /> Clear All</Button>
                     </div>
