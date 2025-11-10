@@ -6,8 +6,22 @@ import { Toaster } from "@/components/ui/toaster";
 
 
 export const metadata: Metadata = {
-  title: 'Persistent Word Counter',
-  description: 'A simple word and character counter that persists your text as you type.',
+  title: 'Persistent Word Counter - Free Online Character & Word Count Tool',
+  description: 'A free and simple online word and character counter. Your text is automatically saved as you type, and you can easily track your writing progress with our activity log.',
+  keywords: 'word counter, character counter, online word count, text counter, persistent word counter, auto-saving text editor',
+  authors: [{ name: 'Persistent Word Counter' }],
+  openGraph: {
+    title: 'Persistent Word Counter - Free Online Character & Word Count Tool',
+    description: 'A free and simple online word and character counter. Your text is automatically saved as you type.',
+    url: 'https://wordcounter.space',
+    siteName: 'Persistent Word Counter',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Persistent Word Counter - Free Online Character & Word Count Tool',
+    description: 'A free and simple online word and character counter. Your text is automatically saved as you type.',
+  },
 };
 
 export default function RootLayout({
