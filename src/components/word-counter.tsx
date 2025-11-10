@@ -42,7 +42,7 @@ const WordCounter = () => {
     }
 
     return (
-        <div className="flex flex-col min-h-screen">
+        <div className="flex flex-col h-full">
             <Card className="flex flex-col flex-grow w-full rounded-none border-0 shadow-none">
                 <CardHeader className="text-center p-8">
                     <div className="flex justify-center items-center mb-4">
