@@ -41,6 +41,9 @@ const Header = () => {
               <Link href="/hindi-word-counter" className="text-muted-foreground hover:text-foreground">
                 Hindi Word Counter
               </Link>
+              <Link href="/about" className="text-muted-foreground hover:text-foreground">
+                About Us
+              </Link>
             </nav>
           </SheetContent>
         </Sheet>
@@ -65,6 +68,12 @@ const Header = () => {
                 className="text-muted-foreground transition-colors hover:text-foreground"
             >
             Hindi Word Counter
+            </Link>
+            <Link
+                href="/about"
+                className="text-muted-foreground transition-colors hover:text-foreground"
+            >
+            About Us
             </Link>
         </nav>
       </div>
