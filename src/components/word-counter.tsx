@@ -99,7 +99,7 @@ const WordCounter = () => {
             if ((event.ctrlKey || event.metaKey) && event.key === 'z') {
                 event.preventDefault();
                 handleUndo();
-            } else if ((event.ctrlKey || event.metaKey) && event.key === 'y') {
+            } else if ((event.ctrlKey || event.metaKey) && (event.key === 'y' || (event.shiftKey && event.key === 'Z'))) {
                 event.preventDefault();
                 handleRedo();
             }
@@ -164,10 +164,23 @@ const WordCounter = () => {
         setActivityLog([]);
         try {
            localStorage.removeItem('wordCounterActivityLog');
+           localStorage.removeItem('wordCounterText');
+        } catch (error) {
+           console.error("Failed to clear items from localStorage", error);
+        }
+    };
+
+    const handleClearActivity = () => {
+        setActivityLog([]);
+        try {
+           localStorage.removeItem('wordCounterActivityLog');
         } catch (error) {
            console.error("Failed to clear activity log from localStorage", error);
         }
-    };
+        toast({
+            title: "Activity log cleared.",
+        });
+    }
 
     if (!isMounted) {
         return (
@@ -232,10 +245,18 @@ const WordCounter = () => {
                                 </SheetTrigger>
                                 <SheetContent>
                                     <SheetHeader>
-                                        <SheetTitle>Activity Log</SheetTitle>
-                                        <SheetDescription>
-                                            Here is a history of your recent saves.
-                                        </SheetDescription>
+                                        <div className="flex justify-between items-center">
+                                            <div>
+                                                <SheetTitle>Activity Log</SheetTitle>
+                                                <SheetDescription>
+                                                    Here is a history of your recent saves.
+                                                </SheetDescription>
+                                            </div>
+                                            <Button variant="destructive" size="sm" onClick={handleClearActivity} disabled={activityLog.length === 0}>
+                                                <Trash2 className="mr-2 h-4 w-4" />
+                                                Clear
+                                            </Button>
+                                        </div>
                                     </SheetHeader>
                                     <Separator className="my-4" />
                                     <ScrollArea className="h-[calc(100%-80px)]">
