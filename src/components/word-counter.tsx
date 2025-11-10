@@ -5,11 +5,13 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from '@/components/ui/button';
 import { setCookie, getCookie } from '@/lib/cookies';
-import { Feather, BookText, CaseSensitive, Pilcrow, CaseLower, CaseUpper } from 'lucide-react';
+import { Feather, BookText, CaseSensitive, Pilcrow, CaseLower, CaseUpper, Copy, ClipboardPaste } from 'lucide-react';
+import { useToast } from "@/hooks/use-toast";
 
 const WordCounter = () => {
     const [text, setText] = useState('');
     const [isMounted, setIsMounted] = useState(false);
+    const { toast } = useToast();
 
     useEffect(() => {
         setIsMounted(true);
@@ -43,6 +45,24 @@ const WordCounter = () => {
         setText(text.toLowerCase().replace(/(^\w{1}|\.\s*\w{1})/gm, (c) => c.toUpperCase()));
     };
 
+    const handleCopy = () => {
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(text).then(() => {
+                toast({
+                    title: "Copied!",
+                    description: "Text copied to clipboard.",
+                });
+            });
+        }
+    };
+
+    const handlePaste = async () => {
+        if (navigator.clipboard) {
+            const pastedText = await navigator.clipboard.readText();
+            setText(text + pastedText);
+        }
+    };
+
     const stats = useMemo(() => {
         const words = text.trim().split(/\s+/).filter(Boolean);
         const wordCount = text.trim() === '' ? 0 : words.length;
@@ -74,10 +94,12 @@ const WordCounter = () => {
                         className="flex-grow w-full text-base resize-none p-4 rounded-md border-2 border-dashed border-input focus:border-solid focus:border-accent focus-visible:ring-accent transition-all duration-300 min-h-[400px]"
                         aria-label="Text input area"
                     />
-                    <div className="flex justify-center gap-2 mt-4">
+                    <div className="flex justify-center flex-wrap gap-2 mt-4">
                         <Button variant="outline" onClick={handleUppercase}><CaseUpper className="mr-2" /> Uppercase</Button>
                         <Button variant="outline" onClick={handleLowercase}><CaseLower className="mr-2" /> Lowercase</Button>
                         <Button variant="outline" onClick={handleSentenceCase}><Pilcrow className="mr-2" /> Sentence Case</Button>
+                        <Button variant="outline" onClick={handleCopy}><Copy className="mr-2" /> Copy</Button>
+                        <Button variant="outline" onClick={handlePaste}><ClipboardPaste className="mr-2" /> Paste</Button>
                     </div>
                 </CardContent>
                 <CardFooter className="flex flex-col sm:flex-row gap-6 sm:gap-12 justify-center items-center p-6">
