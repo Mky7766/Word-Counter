@@ -58,7 +58,7 @@ const WordCounter = () => {
                         placeholder="Start typing, pasting, or thinking here..."
                         value={text}
                         onChange={(e) => setText(e.target.value)}
-                        className="flex-grow w-full text-base resize-none p-4 rounded-md border-2 border-dashed border-input focus:border-solid focus:border-accent focus-visible:ring-accent transition-all duration-300"
+                        className="flex-grow w-full text-base resize-none p-4 rounded-md border-2 border-dashed border-input focus:border-solid focus:border-accent focus-visible:ring-accent transition-all duration-300 min-h-[300px]"
                         aria-label="Text input area"
                     />
                 </CardContent>
