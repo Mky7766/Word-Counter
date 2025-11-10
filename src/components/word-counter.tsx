@@ -4,8 +4,9 @@ import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { setCookie, getCookie } from '@/lib/cookies';
-import { Feather, BookText, CaseSensitive, Pilcrow, CaseLower, CaseUpper, Copy, ClipboardPaste, Trash2 } from 'lucide-react';
+import { Feather, BookText, CaseSensitive, Pilcrow, CaseLower, CaseUpper, Copy, ClipboardPaste, Trash2, ChevronDown } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
 const WordCounter = () => {
@@ -95,6 +96,39 @@ const WordCounter = () => {
                     <CardDescription className="text-lg text-muted-foreground pt-2">Your text is automatically saved as you type.</CardDescription>
                 </CardHeader>
                 <CardContent className="px-2 sm:px-6 flex-grow flex flex-col">
+                    <div className="flex justify-between items-center mb-4 flex-wrap gap-2">
+                        <div className="flex gap-2 flex-wrap">
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="outline">
+                                        Transform Case
+                                        <ChevronDown className="ml-2 h-4 w-4" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent>
+                                    <DropdownMenuItem onClick={handleUppercase}>
+                                        <CaseUpper className="mr-2 h-4 w-4" />
+                                        <span>Uppercase</span>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={handleLowercase}>
+                                        <CaseLower className="mr-2 h-4 w-4" />
+                                        <span>Lowercase</span>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={handleSentenceCase}>
+                                        <Pilcrow className="mr-2 h-4 w-4" />
+                                        <span>Sentence Case</span>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={handleTitleCase}>
+                                        <CaseUpper className="mr-2 h-4 w-4" />
+                                        <span>Title Case</span>
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                            <Button variant="outline" onClick={handleCopy}><Copy className="mr-2" /> Copy</Button>
+                            <Button variant="outline" onClick={handlePaste}><ClipboardPaste className="mr-2" /> Paste</Button>
+                        </div>
+                        <Button variant="outline" onClick={handleClear}><Trash2 className="mr-2" /> Clear</Button>
+                    </div>
                     <Textarea
                         placeholder="Start typing, pasting, or thinking here..."
                         value={text}
@@ -102,15 +136,6 @@ const WordCounter = () => {
                         className="flex-grow w-full text-base resize-none p-4 rounded-md border-2 border-dashed border-input focus:border-solid focus:border-accent focus-visible:ring-accent transition-all duration-300 min-h-[400px]"
                         aria-label="Text input area"
                     />
-                    <div className="flex justify-center flex-wrap gap-2 mt-4">
-                        <Button variant="outline" onClick={handleUppercase}><CaseUpper className="mr-2" /> Uppercase</Button>
-                        <Button variant="outline" onClick={handleLowercase}><CaseLower className="mr-2" /> Lowercase</Button>
-                        <Button variant="outline" onClick={handleSentenceCase}><Pilcrow className="mr-2" /> Sentence Case</Button>
-                        <Button variant="outline" onClick={handleTitleCase}><CaseUpper className="mr-2" /> Title Case</Button>
-                        <Button variant="outline" onClick={handleCopy}><Copy className="mr-2" /> Copy</Button>
-                        <Button variant="outline" onClick={handlePaste}><ClipboardPaste className="mr-2" /> Paste</Button>
-                        <Button variant="outline" onClick={handleClear}><Trash2 className="mr-2" /> Clear</Button>
-                    </div>
                 </CardContent>
                 <CardFooter className="flex flex-col sm:flex-row gap-6 sm:gap-12 justify-center items-center p-6">
                     <div className="flex items-center gap-4">
