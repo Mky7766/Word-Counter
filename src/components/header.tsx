@@ -1,4 +1,4 @@
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -36,14 +36,18 @@ const Header = () => {
           </Button>
         </SheetTrigger>
         <SheetContent side="left">
-          <nav className="grid gap-6 text-lg font-medium">
-            <a
-              href="#"
-              className="flex items-center gap-2 text-lg font-semibold"
-            >
-              <Feather className="h-6 w-6 text-accent" />
-              <span className="sr-only">Word Counter</span>
-            </a>
+          <SheetHeader>
+            <SheetTitle>
+                <a
+                  href="#"
+                  className="flex items-center gap-2 text-lg font-semibold"
+                >
+                  <Feather className="h-6 w-6 text-accent" />
+                  <span>Word Counter</span>
+                </a>
+            </SheetTitle>
+          </SheetHeader>
+          <nav className="grid gap-6 text-lg font-medium mt-4">
             <a href="#" className="hover:text-foreground">
               Word Counter
             </a>
