@@ -42,8 +42,8 @@ const WordCounter = () => {
     }
 
     return (
-        <div className="flex justify-center items-center min-h-screen p-4 sm:p-6 md:p-8">
-            <Card className="w-full max-w-3xl shadow-xl border-t-4 border-accent transform transition-all duration-500 hover:shadow-2xl">
+        <div className="flex flex-col min-h-screen">
+            <Card className="flex flex-col flex-grow w-full rounded-none border-0 shadow-none">
                 <CardHeader className="text-center p-8">
                     <div className="flex justify-center items-center mb-4">
                         <div className="p-4 bg-accent/10 rounded-full">
@@ -53,12 +53,12 @@ const WordCounter = () => {
                     <CardTitle className="font-headline text-4xl font-bold">Persistent Word Counter</CardTitle>
                     <CardDescription className="text-lg text-muted-foreground pt-2">Your text is automatically saved as you type.</CardDescription>
                 </CardHeader>
-                <CardContent className="px-2 sm:px-6">
+                <CardContent className="px-2 sm:px-6 flex-grow flex flex-col">
                     <Textarea
                         placeholder="Start typing, pasting, or thinking here..."
                         value={text}
                         onChange={(e) => setText(e.target.value)}
-                        className="min-h-[35vh] text-base resize-y w-full p-4 rounded-md border-2 border-dashed border-input focus:border-solid focus:border-accent focus-visible:ring-accent transition-all duration-300"
+                        className="flex-grow w-full text-base resize-none p-4 rounded-md border-2 border-dashed border-input focus:border-solid focus:border-accent focus-visible:ring-accent transition-all duration-300"
                         aria-label="Text input area"
                     />
                 </CardContent>
