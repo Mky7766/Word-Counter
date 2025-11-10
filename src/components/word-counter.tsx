@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from '@/components/ui/button';
@@ -25,9 +25,11 @@ const WordCounter = () => {
     const [activityLog, setActivityLog] = useState<Activity[]>([]);
     const [isMounted, setIsMounted] = useState(false);
     const { toast } = useToast();
+    const lastSavedText = useRef('');
 
     const setText = (newText: string | ((prevText: string) => string)) => {
         const resolvedText = typeof newText === 'function' ? newText(text) : newText;
+        if (resolvedText === text) return;
         const newHistory = history.slice(0, currentHistoryIndex + 1);
         newHistory.push(resolvedText);
         setHistory(newHistory);
@@ -42,6 +44,7 @@ const WordCounter = () => {
             if (savedText) {
                 setHistory([savedText]);
                 setCurrentHistoryIndex(0);
+                lastSavedText.current = savedText;
             }
             if (savedActivityLog) {
                 setActivityLog(JSON.parse(savedActivityLog));
@@ -62,8 +65,12 @@ const WordCounter = () => {
         if (!isMounted) return;
 
         const handler = setTimeout(() => {
+            if (text === lastSavedText.current) return;
+
             try {
                 localStorage.setItem('wordCounterText', text);
+                lastSavedText.current = text;
+
                 const newActivity: Activity = {
                     timestamp: Date.now(),
                     wordCount: stats.wordCount,
@@ -99,7 +106,7 @@ const WordCounter = () => {
             if ((event.ctrlKey || event.metaKey) && event.key === 'z') {
                 event.preventDefault();
                 handleUndo();
-            } else if ((event.ctrlKey || event.metaKey) && (event.key === 'y' || (event.shiftKey && event.key === 'Z'))) {
+            } else if ((event.ctrlKey || event.metaKey) && (event.key === 'y' || (event.shiftKey && (event.key === 'Z' || event.key === 'z')))) {
                 event.preventDefault();
                 handleRedo();
             }
@@ -148,7 +155,7 @@ const WordCounter = () => {
         if (navigator.clipboard) {
             try {
                 const pastedText = await navigator.clipboard.readText();
-                setText(text + pastedText);
+                setText(current => current + pastedText);
             } catch (error) {
                  toast({
                     variant: "destructive",
@@ -208,7 +215,7 @@ const WordCounter = () => {
                     <div className="flex justify-between items-center mb-4 flex-wrap gap-2">
                         <div className="flex gap-2 flex-wrap">
                             <Button variant="outline" onClick={handleUndo} disabled={currentHistoryIndex === 0}><Undo className="mr-2" /> Undo</Button>
-                            <Button variant="outline" onClick={handleRedo} disabled={currentHistoryIndex === history.length - 1}><Redo className="mr-2" /> Redo</Button>
+                            <Button variant="outline" onClick={handleRedo} disabled={currentHistoryIndex >= history.length - 1}><Redo className="mr-2" /> Redo</Button>
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                     <Button variant="outline">
