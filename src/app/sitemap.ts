@@ -8,37 +8,37 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: baseUrl,
       lastModified,
-      changeFrequency: 'yearly',
+      changeFrequency: 'daily',
       priority: 1,
     },
     {
       url: `${baseUrl}/hindi-word-counter`,
       lastModified,
-      changeFrequency: 'monthly',
+      changeFrequency: 'daily',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/about`,
       lastModified,
-      changeFrequency: 'yearly',
+      changeFrequency: 'daily',
       priority: 0.5,
     },
     {
       url: `${baseUrl}/privacy-policy`,
       lastModified,
-      changeFrequency: 'yearly',
+      changeFrequency: 'daily',
       priority: 0.3,
     },
     {
       url: `${baseUrl}/terms-and-conditions`,
       lastModified,
-      changeFrequency: 'yearly',
+      changeFrequency: 'daily',
       priority: 0.3,
     },
     {
       url: `${baseUrl}/cookie-policy`,
       lastModified,
-      changeFrequency: 'yearly',
+      changeFrequency: 'daily',
       priority: 0.3,
     },
   ]
