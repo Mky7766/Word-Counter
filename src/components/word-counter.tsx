@@ -45,6 +45,10 @@ const WordCounter = () => {
         setText(text.toLowerCase().replace(/(^\w{1}|\.\s*\w{1})/gm, (c) => c.toUpperCase()));
     };
 
+    const handleTitleCase = () => {
+        setText(text.toLowerCase().replace(/\b\w/g, s => s.toUpperCase()));
+    };
+
     const handleCopy = () => {
         if (navigator.clipboard) {
             navigator.clipboard.writeText(text).then(() => {
@@ -102,6 +106,7 @@ const WordCounter = () => {
                         <Button variant="outline" onClick={handleUppercase}><CaseUpper className="mr-2" /> Uppercase</Button>
                         <Button variant="outline" onClick={handleLowercase}><CaseLower className="mr-2" /> Lowercase</Button>
                         <Button variant="outline" onClick={handleSentenceCase}><Pilcrow className="mr-2" /> Sentence Case</Button>
+                        <Button variant="outline" onClick={handleTitleCase}><CaseUpper className="mr-2" /> Title Case</Button>
                         <Button variant="outline" onClick={handleCopy}><Copy className="mr-2" /> Copy</Button>
                         <Button variant="outline" onClick={handlePaste}><ClipboardPaste className="mr-2" /> Paste</Button>
                         <Button variant="outline" onClick={handleClear}><Trash2 className="mr-2" /> Clear</Button>
