@@ -4,11 +4,11 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from '@/components/ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from "@/components/ui/sheet";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { Feather, BookText, CaseSensitive, Pilcrow, CaseLower, CaseUpper, Copy, ClipboardPaste, Trash2, ChevronDown, History, Undo, Redo, Download } from 'lucide-react';
+import { Feather, BookText, CaseSensitive, Pilcrow, CaseLower, CaseUpper, Copy, ClipboardPaste, Trash2, ChevronDown, History, Undo, Redo, Download, Printer } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import jsPDF from 'jspdf';
 import { saveAs } from 'file-saver';
@@ -224,6 +224,11 @@ const WordCounter = () => {
         }
     };
 
+    const handlePrint = () => {
+        window.print();
+    };
+
+
     if (!isMounted) {
         return (
              <div className="flex items-center justify-center h-full">
@@ -233,7 +238,7 @@ const WordCounter = () => {
     }
 
     return (
-        <div className="flex flex-col h-full">
+        <div className="flex flex-col h-full" id="printable-area">
             <Card className="flex flex-col flex-grow w-full rounded-none border-0 shadow-none">
                 <CardHeader className="text-center p-8">
                     <div className="flex justify-center items-center mb-4">
@@ -336,6 +341,11 @@ const WordCounter = () => {
                                             <DropdownMenuItem onClick={() => handleDownload('doc')}>DOC</DropdownMenuItem>
                                         </DropdownMenuSubContent>
                                     </DropdownMenuSub>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem onClick={handlePrint}>
+                                        <Printer className="mr-2 h-4 w-4" />
+                                        <span>Print</span>
+                                    </DropdownMenuItem>
                                 </DropdownMenuContent>
                             </DropdownMenu>
                         </div>
@@ -347,6 +357,7 @@ const WordCounter = () => {
                         onChange={(e) => setText(e.target.value)}
                         className="flex-grow w-full text-base resize-none p-4 rounded-md border-2 border-dashed border-input focus:border-solid focus:border-accent focus-visible:ring-accent transition-all duration-300 min-h-[400px]"
                         aria-label="Text input area"
+                        id="text-content-for-print"
                     />
                 </CardContent>
                 <CardFooter className="flex flex-col sm:flex-row gap-6 sm:gap-12 justify-center items-center p-6">
