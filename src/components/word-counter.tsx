@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from '@/components/ui/button';
 import { setCookie, getCookie } from '@/lib/cookies';
-import { Feather, BookText, CaseSensitive, Pilcrow, CaseLower, CaseUpper, Copy, ClipboardPaste } from 'lucide-react';
+import { Feather, BookText, CaseSensitive, Pilcrow, CaseLower, CaseUpper, Copy, ClipboardPaste, Trash2 } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 
 const WordCounter = () => {
@@ -63,6 +63,10 @@ const WordCounter = () => {
         }
     };
 
+    const handleClear = () => {
+        setText('');
+    };
+
     const stats = useMemo(() => {
         const words = text.trim().split(/\s+/).filter(Boolean);
         const wordCount = text.trim() === '' ? 0 : words.length;
@@ -100,6 +104,7 @@ const WordCounter = () => {
                         <Button variant="outline" onClick={handleSentenceCase}><Pilcrow className="mr-2" /> Sentence Case</Button>
                         <Button variant="outline" onClick={handleCopy}><Copy className="mr-2" /> Copy</Button>
                         <Button variant="outline" onClick={handlePaste}><ClipboardPaste className="mr-2" /> Paste</Button>
+                        <Button variant="outline" onClick={handleClear}><Trash2 className="mr-2" /> Clear</Button>
                     </div>
                 </CardContent>
                 <CardFooter className="flex flex-col sm:flex-row gap-6 sm:gap-12 justify-center items-center p-6">
