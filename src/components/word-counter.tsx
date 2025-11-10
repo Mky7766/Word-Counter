@@ -19,7 +19,20 @@ type Activity = {
     characterCount: number;
 };
 
-const WordCounter = () => {
+interface WordCounterProps {
+    pageTitle?: string;
+    pageDescription?: string;
+    language?: 'en' | 'hi';
+}
+
+const WordCounter = ({
+    pageTitle = "Persistent Word Counter",
+    pageDescription = "Your text is automatically saved as you type.",
+    language = 'en'
+}: WordCounterProps) => {
+    const localStorageKeyText = language === 'hi' ? 'hindiWordCounterText' : 'wordCounterText';
+    const localStorageKeyLog = language === 'hi' ? 'hindiWordCounterActivityLog' : 'wordCounterActivityLog';
+
     const [history, setHistory] = useState(['']);
     const [currentHistoryIndex, setCurrentHistoryIndex] = useState(0);
     const text = history[currentHistoryIndex];
@@ -41,8 +54,8 @@ const WordCounter = () => {
     useEffect(() => {
         setIsMounted(true);
         try {
-            const savedText = localStorage.getItem('wordCounterText');
-            const savedActivityLog = localStorage.getItem('wordCounterActivityLog');
+            const savedText = localStorage.getItem(localStorageKeyText);
+            const savedActivityLog = localStorage.getItem(localStorageKeyLog);
             if (savedText) {
                 setHistory([savedText]);
                 setCurrentHistoryIndex(0);
@@ -54,14 +67,27 @@ const WordCounter = () => {
         } catch (error) {
             console.error("Failed to read from localStorage", error);
         }
-    }, []);
+    }, [localStorageKeyText, localStorageKeyLog]);
 
     const stats = useMemo(() => {
+        if (language === 'hi') {
+            const hindiText = text.trim();
+            // Hindi word counting logic
+            const words = hindiText.split(/[\s\u200B-\u200D\uFEFF]+/).filter(word => {
+                // Filter out punctuation and empty strings
+                return word.length > 0 && !/^[.,।!?]+$/.test(word);
+            });
+            return {
+                wordCount: hindiText === '' ? 0 : words.length,
+                characterCount: text.length
+            };
+        }
+        // English (and other space-separated languages) word counting logic
         const words = text.trim().split(/\s+/).filter(Boolean);
         const wordCount = text.trim() === '' ? 0 : words.length;
         const characterCount = text.length;
         return { wordCount, characterCount };
-    }, [text]);
+    }, [text, language]);
 
     useEffect(() => {
         if (!isMounted) return;
@@ -70,7 +96,7 @@ const WordCounter = () => {
             if (text === lastSavedText.current) return;
 
             try {
-                localStorage.setItem('wordCounterText', text);
+                localStorage.setItem(localStorageKeyText, text);
                 lastSavedText.current = text;
 
                 const newActivity: Activity = {
@@ -80,7 +106,7 @@ const WordCounter = () => {
                 };
                 const updatedLog = [newActivity, ...activityLog].slice(0, 50); // Keep last 50 entries
                 setActivityLog(updatedLog);
-                localStorage.setItem('wordCounterActivityLog', JSON.stringify(updatedLog));
+                localStorage.setItem(localStorageKeyLog, JSON.stringify(updatedLog));
             } catch (error) {
                 console.error("Failed to write to localStorage", error);
             }
@@ -89,7 +115,7 @@ const WordCounter = () => {
         return () => {
             clearTimeout(handler);
         };
-    }, [text, isMounted, stats.wordCount, stats.characterCount, activityLog]);
+    }, [text, isMounted, stats.wordCount, stats.characterCount, activityLog, localStorageKeyText, localStorageKeyLog]);
 
     const handleUndo = useCallback(() => {
         if (currentHistoryIndex > 0) {
@@ -172,8 +198,8 @@ const WordCounter = () => {
         setText('');
         setActivityLog([]);
         try {
-           localStorage.removeItem('wordCounterActivityLog');
-           localStorage.removeItem('wordCounterText');
+           localStorage.removeItem(localStorageKeyLog);
+           localStorage.removeItem(localStorageKeyText);
         } catch (error) {
            console.error("Failed to clear items from localStorage", error);
         }
@@ -182,7 +208,7 @@ const WordCounter = () => {
     const handleClearActivity = () => {
         setActivityLog([]);
         try {
-           localStorage.removeItem('wordCounterActivityLog');
+           localStorage.removeItem(localStorageKeyLog);
         } catch (error) {
            console.error("Failed to clear activity log from localStorage", error);
         }
@@ -247,9 +273,9 @@ const WordCounter = () => {
                         </div>
                     </div>
                     <CardTitle asChild>
-                        <h1 className="font-headline text-4xl font-bold">Persistent Word Counter</h1>
+                        <h1 className="font-headline text-4xl font-bold">{pageTitle}</h1>
                     </CardTitle>
-                    <CardDescription className="text-lg text-muted-foreground pt-2">Your text is automatically saved as you type.</CardDescription>
+                    <CardDescription className="text-lg text-muted-foreground pt-2">{pageDescription}</CardDescription>
                 </CardHeader>
                 <CardContent className="px-2 sm:px-6 flex-grow flex flex-col">
                     <div className="flex justify-between items-center mb-4 flex-wrap gap-2">

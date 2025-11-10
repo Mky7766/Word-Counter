@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { CircleUser, Menu, Feather } from 'lucide-react';
+import Link from 'next/link';
 
 const Header = () => {
   return (
@@ -24,44 +25,48 @@ const Header = () => {
           <SheetContent side="left">
             <SheetHeader>
               <SheetTitle>
-                  <a
-                    href="#"
+                  <Link
+                    href="/"
                     className="flex items-center gap-2 text-lg font-semibold"
                   >
                     <Feather className="h-6 w-6 text-accent" />
                     <span>Word Counter</span>
-                  </a>
+                  </Link>
               </SheetTitle>
             </SheetHeader>
             <nav className="grid gap-6 text-lg font-medium mt-4">
-              <a href="#" className="hover:text-foreground">
+              <Link href="/" className="hover:text-foreground">
                 Word Counter
-              </a>
+              </Link>
+              <Link href="/hindi-word-counter" className="text-muted-foreground hover:text-foreground">
+                Hindi Word Counter
+              </Link>
             </nav>
           </SheetContent>
         </Sheet>
-        <nav className="hidden md:flex md:items-center md:gap-5">
-            <a
-            href="#"
-            className="flex items-center gap-2 text-lg font-semibold md:text-base"
+        <div className="flex items-center gap-2">
+            <Link
+                href="/"
+                className="flex items-center gap-2 text-lg font-semibold"
             >
-            <Feather className="h-6 w-6 text-accent" />
-            <span className="sr-only">Word Counter</span>
-            </a>
-            <a
-            href="#"
-            className="text-foreground transition-colors hover:text-foreground"
+                <Feather className="h-6 w-6 text-accent" />
+                <span className="sr-only">Word Counter</span>
+            </Link>
+        </div>
+        <nav className="hidden md:flex md:items-center md:gap-5 ml-4">
+            <Link
+                href="/"
+                className="text-foreground transition-colors hover:text-foreground"
             >
             Word Counter
-            </a>
+            </Link>
+            <Link
+                href="/hindi-word-counter"
+                className="text-muted-foreground transition-colors hover:text-foreground"
+            >
+            Hindi Word Counter
+            </Link>
         </nav>
-        <a
-            href="#"
-            className="flex items-center gap-2 text-lg font-semibold md:hidden"
-        >
-            <Feather className="h-6 w-6 text-accent" />
-            <span className="sr-only">Word Counter</span>
-        </a>
       </div>
 
       <div className="flex items-center gap-4">
