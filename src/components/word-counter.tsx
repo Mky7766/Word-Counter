@@ -186,7 +186,7 @@ const WordCounter = () => {
                             <Feather className="w-8 h-8 text-accent"/>
                         </div>
                     </div>
-                    <CardTitle>
+                    <CardTitle asChild>
                         <h1 className="font-headline text-4xl font-bold">Persistent Word Counter</h1>
                     </CardTitle>
                     <CardDescription className="text-lg text-muted-foreground pt-2">Your text is automatically saved as you type.</CardDescription>
