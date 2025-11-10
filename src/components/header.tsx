@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { CircleUser, Menu, Feather } from 'lucide-react';
 import Link from 'next/link';
+import { ThemeToggle } from './theme-toggle';
 
 const Header = () => {
   return (
@@ -79,6 +80,7 @@ const Header = () => {
       </div>
 
       <div className="flex items-center gap-4">
+        <ThemeToggle />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="secondary" size="icon" className="rounded-full">
