@@ -3,8 +3,9 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import { Button } from '@/components/ui/button';
 import { setCookie, getCookie } from '@/lib/cookies';
-import { Feather, BookText, CaseSensitive } from 'lucide-react';
+import { Feather, BookText, CaseSensitive, Pilcrow, CaseLower, CaseUpper } from 'lucide-react';
 
 const WordCounter = () => {
     const [text, setText] = useState('');
@@ -29,6 +30,18 @@ const WordCounter = () => {
             clearTimeout(handler);
         };
     }, [text, isMounted]);
+    
+    const handleUppercase = () => {
+        setText(text.toUpperCase());
+    };
+
+    const handleLowercase = () => {
+        setText(text.toLowerCase());
+    };
+
+    const handleSentenceCase = () => {
+        setText(text.toLowerCase().replace(/(^\w{1}|\.\s*\w{1})/gm, (c) => c.toUpperCase()));
+    };
 
     const stats = useMemo(() => {
         const words = text.trim().split(/\s+/).filter(Boolean);
@@ -43,7 +56,7 @@ const WordCounter = () => {
 
     return (
         <div className="flex flex-col h-full">
-            <Card className="flex flex-col flex-grow w-full rounded-none border-0 shadow-none">
+            <Card className="flex flex-col flex-grow w-full max-w-4xl mx-auto rounded-none border-0 shadow-none">
                 <CardHeader className="text-center p-8">
                     <div className="flex justify-center items-center mb-4">
                         <div className="p-4 bg-accent/10 rounded-full">
@@ -58,9 +71,14 @@ const WordCounter = () => {
                         placeholder="Start typing, pasting, or thinking here..."
                         value={text}
                         onChange={(e) => setText(e.target.value)}
-                        className="flex-grow w-full text-base resize-none p-4 rounded-md border-2 border-dashed border-input focus:border-solid focus:border-accent focus-visible:ring-accent transition-all duration-300 min-h-[300px]"
+                        className="flex-grow w-full text-base resize-none p-4 rounded-md border-2 border-dashed border-input focus:border-solid focus:border-accent focus-visible:ring-accent transition-all duration-300 min-h-[400px]"
                         aria-label="Text input area"
                     />
+                    <div className="flex justify-center gap-2 mt-4">
+                        <Button variant="outline" onClick={handleUppercase}><CaseUpper className="mr-2" /> Uppercase</Button>
+                        <Button variant="outline" onClick={handleLowercase}><CaseLower className="mr-2" /> Lowercase</Button>
+                        <Button variant="outline" onClick={handleSentenceCase}><Pilcrow className="mr-2" /> Sentence Case</Button>
+                    </div>
                 </CardContent>
                 <CardFooter className="flex flex-col sm:flex-row gap-6 sm:gap-12 justify-center items-center p-6">
                     <div className="flex items-center gap-4">
